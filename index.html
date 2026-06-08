@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartola Noria — Mundial 2026</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f8fafc;color:#1e293b;min-height:100vh}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useCallback,useRef}=React;
+
+/* ── DATOS ── */
+const PL=['AMARU','RATA','CARRIL','ALFARO','PANTERA','VELIZ','SOTO'];
+const PC={AMARU:'#1565C0',RATA:'#B71C1C',CARRIL:'#1B5E20',ALFARO:'#E65100',PANTERA:'#6A1B9A',VELIZ:'#00695C',SOTO:'#795548'};
+const AC='noria2026';
+const BC={"1":"DCD","2":"D","3":"DCD","4":"DCD","5":"DC","6":"DCD","7":"D","8":"D","9":"D","10":"DCD","11":"DCD","12":"D","13":"DD","14":"DC","15":"DCD","16":"D","17":"DC","18":"D","19":"DCD","20":"D","21":"D","22":"DC","23":"D","24":"DCD","25":"D","26":"DCD","27":"DC","28":"DD","29":"DC","30":"DC","31":"D","32":"D","33":"D","34":"DCD","35":"DCD","36":"DC","37":"DCD","38":"DC","39":"D","40":"D","41":"DCD","42":"D","43":"DC","44":"D","45":"DC","46":"DC","47":"DC","48":"DD","49":"D","50":"D","51":"DCD","52":"D","53":"DC","54":"D","55":"D","56":"DCD","57":"D","58":"DC","59":"D","60":"DC","61":"DC","62":"D","63":"D","64":"DCD","65":"D","66":"D","67":"D","68":"D","69":"DCD","70":"D","71":"DD","72":"D"};
+const BE={R32:'DC','8vos':'DCD','4tos':'DCD',Semi:'DCD','3er':'DCD',Final:'DCD'};
+const FD=[[1,"A","MIÉ 11-jun 15:00","MÉXICO","SUDÁFRICA","🇲🇽","🇿🇦"],[2,"A","MIÉ 11-jun 22:00","COREA DEL SUR","CHEQUIA","🇰🇷","🇨🇿"],[3,"B","JUE 12-jun 15:00","CANADÁ","BOSNIA Y HERZ.","🇨🇦","🇧🇦"],[4,"D","JUE 12-jun 21:00","USA","PARAGUAY","🇺🇸","🇵🇾"],[5,"B","VIE 13-jun 15:00","QATAR","SUIZA","🇶🇦","🇨🇭"],[6,"C","VIE 13-jun 18:00","BRASIL","MARRUECOS","🇧🇷","🇲🇦"],[7,"C","VIE 13-jun 21:00","HAITÍ","ESCOCIA","🇭🇹","🏴"],[8,"D","SÁB 14-jun 00:00","AUSTRALIA","TÜRKIYE","🇦🇺","🇹🇷"],[9,"E","SÁB 14-jun 13:00","ALEMANIA","CURAZAO","🇩🇪","🇨🇼"],[10,"F","SÁB 14-jun 16:00","PAÍSES BAJOS","JAPÓN","🇳🇱","🇯🇵"],[11,"E","SÁB 14-jun 19:00","COSTA DE MARFIL","ECUADOR","🇨🇮","🇪🇨"],[12,"F","SÁB 14-jun 22:00","SUECIA","TÚNEZ","🇸🇪","🇹🇳"],[13,"H","DOM 15-jun 12:00","ESPAÑA","CABO VERDE","🇪🇸","🇨🇻"],[14,"G","DOM 15-jun 15:00","BÉLGICA","EGIPTO","🇧🇪","🇪🇬"],[15,"H","DOM 15-jun 18:00","ARABIA SAUDITA","URUGUAY","🇸🇦","🇺🇾"],[16,"G","DOM 15-jun 21:00","IRÁN","NUEVA ZELANDA","🇮🇷","🇳🇿"],[17,"I","LUN 16-jun 15:00","FRANCIA","SENEGAL","🇫🇷","🇸🇳"],[18,"I","LUN 16-jun 18:00","IRAK","NORUEGA","🇮🇶","🇳🇴"],[19,"J","LUN 16-jun 21:00","ARGENTINA","ARGELIA","🇦🇷","🇩🇿"],[20,"J","MAR 17-jun 00:00","AUSTRIA","JORDANIA","🇦🇹","🇯🇴"],[21,"K","MAR 17-jun 13:00","PORTUGAL","DR CONGO","🇵🇹","🇨🇩"],[22,"L","MAR 17-jun 16:00","INGLATERRA","CROACIA","🏴","🇭🇷"],[23,"L","MAR 17-jun 19:00","GHANA","PANAMÁ","🇬🇭","🇵🇦"],[24,"K","MAR 17-jun 22:00","UZBEKISTÁN","COLOMBIA","🇺🇿","🇨🇴"],[25,"A","MIÉ 18-jun 12:00","CHEQUIA","SUDÁFRICA","🇨🇿","🇿🇦"],[26,"B","MIÉ 18-jun 15:00","SUIZA","BOSNIA Y HERZ.","🇨🇭","🇧🇦"],[27,"B","MIÉ 18-jun 18:00","CANADÁ","QATAR","🇨🇦","🇶🇦"],[28,"A","MIÉ 18-jun 21:00","MÉXICO","COREA DEL SUR","🇲🇽","🇰🇷"],[29,"D","JUE 19-jun 15:00","USA","AUSTRALIA","🇺🇸","🇦🇺"],[30,"C","JUE 19-jun 18:00","ESCOCIA","MARRUECOS","🏴","🇲🇦"],[31,"C","JUE 19-jun 20:30","BRASIL","HAITÍ","🇧🇷","🇭🇹"],[32,"D","JUE 19-jun 23:00","TÜRKIYE","PARAGUAY","🇹🇷","🇵🇾"],[33,"F","VIE 20-jun 13:00","PAÍSES BAJOS","SUECIA","🇳🇱","🇸🇪"],[34,"E","VIE 20-jun 16:00","ALEMANIA","COSTA DE MARFIL","🇩🇪","🇨🇮"],[35,"E","VIE 20-jun 20:00","ECUADOR","CURAZAO","🇪🇨","🇨🇼"],[36,"F","SÁB 21-jun 00:00","TÚNEZ","JAPÓN","🇹🇳","🇯🇵"],[37,"H","SÁB 21-jun 12:00","ESPAÑA","ARABIA SAUDITA","🇪🇸","🇸🇦"],[38,"G","SÁB 21-jun 15:00","BÉLGICA","IRÁN","🇧🇪","🇮🇷"],[39,"H","SÁB 21-jun 18:00","URUGUAY","CABO VERDE","🇺🇾","🇨🇻"],[40,"G","SÁB 21-jun 21:00","NUEVA ZELANDA","EGIPTO","🇳🇿","🇪🇬"],[41,"J","DOM 22-jun 13:00","ARGENTINA","AUSTRIA","🇦🇷","🇦🇹"],[42,"I","DOM 22-jun 17:00","FRANCIA","IRAK","🇫🇷","🇮🇶"],[43,"I","DOM 22-jun 20:00","NORUEGA","SENEGAL","🇳🇴","🇸🇳"],[44,"J","DOM 22-jun 23:00","JORDANIA","ARGELIA","🇯🇴","🇩🇿"],[45,"K","LUN 23-jun 13:00","PORTUGAL","UZBEKISTÁN","🇵🇹","🇺🇿"],[46,"L","LUN 23-jun 16:00","INGLATERRA","GHANA","🏴","🇬🇭"],[47,"L","LUN 23-jun 19:00","PANAMÁ","CROACIA","🇵🇦","🇭🇷"],[48,"K","LUN 23-jun 22:00","COLOMBIA","DR CONGO","🇨🇴","🇨🇩"],[49,"B","MAR 24-jun 15:00","SUIZA","CANADÁ","🇨🇭","🇨🇦"],[50,"B","MAR 24-jun 15:00","BOSNIA Y HERZ.","QATAR","🇧🇦","🇶🇦"],[51,"C","MAR 24-jun 18:00","ESCOCIA","BRASIL","🏴","🇧🇷"],[52,"C","MAR 24-jun 18:00","MARRUECOS","HAITÍ","🇲🇦","🇭🇹"],[53,"A","MAR 24-jun 21:00","CHEQUIA","MÉXICO","🇨🇿","🇲🇽"],[54,"A","MAR 24-jun 21:00","SUDÁFRICA","COREA DEL SUR","🇿🇦","🇰🇷"],[55,"E","MIÉ 25-jun 16:00","CURAZAO","COSTA DE MARFIL","🇨🇼","🇨🇮"],[56,"E","MIÉ 25-jun 16:00","ECUADOR","ALEMANIA","🇪🇨","🇩🇪"],[57,"F","MIÉ 25-jun 19:00","JAPÓN","SUECIA","🇯🇵","🇸🇪"],[58,"F","MIÉ 25-jun 19:00","TÚNEZ","PAÍSES BAJOS","🇹🇳","🇳🇱"],[59,"D","MIÉ 25-jun 22:00","TÜRKIYE","USA","🇹🇷","🇺🇸"],[60,"D","MIÉ 25-jun 22:00","PARAGUAY","AUSTRALIA","🇵🇾","🇦🇺"],[61,"I","JUE 26-jun 15:00","NORUEGA","FRANCIA","🇳🇴","🇫🇷"],[62,"I","JUE 26-jun 15:00","SENEGAL","IRAK","🇸🇳","🇮🇶"],[63,"H","JUE 26-jun 20:00","CABO VERDE","ARABIA SAUDITA","🇨🇻","🇸🇦"],[64,"H","JUE 26-jun 20:00","URUGUAY","ESPAÑA","🇺🇾","🇪🇸"],[65,"G","JUE 26-jun 23:00","EGIPTO","IRÁN","🇪🇬","🇮🇷"],[66,"G","JUE 26-jun 23:00","NUEVA ZELANDA","BÉLGICA","🇳🇿","🇧🇪"],[67,"L","VIE 27-jun 17:00","PANAMÁ","INGLATERRA","🇵🇦","🏴"],[68,"L","VIE 27-jun 17:00","CROACIA","GHANA","🇭🇷","🇬🇭"],[69,"K","VIE 27-jun 19:30","COLOMBIA","PORTUGAL","🇨🇴","🇵🇹"],[70,"K","VIE 27-jun 19:30","DR CONGO","UZBEKISTÁN","🇨🇩","🇺🇿"],[71,"J","VIE 27-jun 22:00","ARGELIA","AUSTRIA","🇩🇿","🇦🇹"],[72,"J","VIE 27-jun 22:00","JORDANIA","ARGENTINA","🇯🇴","🇦🇷"]];
+const EL=[[73,"R32","SÁB 28-jun 15:00","2° Grupo A","2° Grupo B"],[76,"R32","DOM 29-jun 13:00","1° Grupo C","2° Grupo F"],[74,"R32","DOM 29-jun 16:30","1° Grupo E","Mejor 3°"],[75,"R32","DOM 29-jun 21:00","1° Grupo F","2° Grupo C"],[78,"R32","LUN 30-jun 13:00","2° Grupo E","2° Grupo I"],[77,"R32","LUN 30-jun 17:00","1° Grupo I","Mejor 3°"],[79,"R32","LUN 30-jun 21:00","1° Grupo A","Mejor 3°"],[80,"R32","MAR 01-jul 12:00","1° Grupo L","Mejor 3°"],[82,"R32","MAR 01-jul 16:00","1° Grupo G","Mejor 3°"],[81,"R32","MAR 01-jul 20:00","1° Grupo D","Mejor 3°"],[84,"R32","MIÉ 02-jul 15:00","1° Grupo H","2° Grupo J"],[83,"R32","MIÉ 02-jul 19:00","2° Grupo K","2° Grupo L"],[85,"R32","MIÉ 02-jul 23:00","1° Grupo B","Mejor 3°"],[88,"R32","JUE 03-jul 14:00","2° Grupo D","2° Grupo G"],[86,"R32","JUE 03-jul 18:00","1° Grupo J","2° Grupo H"],[87,"R32","JUE 03-jul 21:30","1° Grupo K","Mejor 3°"],[90,"8vos","VIE 04-jul 13:00","Gan. P73","Gan. P75"],[89,"8vos","VIE 04-jul 17:00","Gan. P74","Gan. P77"],[91,"8vos","SÁB 05-jul 16:00","Gan. P76","Gan. P78"],[92,"8vos","SÁB 05-jul 20:00","Gan. P79","Gan. P80"],[93,"8vos","DOM 06-jul 15:00","Gan. P83","Gan. P84"],[94,"8vos","DOM 06-jul 20:00","Gan. P81","Gan. P82"],[95,"8vos","LUN 07-jul 12:00","Gan. P86","Gan. P88"],[96,"8vos","LUN 07-jul 16:00","Gan. P85","Gan. P87"],[97,"4tos","MIÉ 09-jul 16:00","Gan. P89","Gan. P90"],[98,"4tos","JUE 10-jul 15:00","Gan. P93","Gan. P94"],[99,"4tos","VIE 11-jul 17:00","Gan. P91","Gan. P92"],[100,"4tos","VIE 11-jul 21:00","Gan. P95","Gan. P96"],[101,"Semi","LUN 14-jul 15:00","Gan. P97","Gan. P98"],[102,"Semi","MAR 15-jul 15:00","Gan. P99","Gan. P100"],[103,"3er","VIE 18-jul 17:00","Perd. P101","Perd. P102"],[104,"Final","SÁB 19-jul 15:00","Gan. P101","Gan. P102"]];
+const GR={"A":[["MÉXICO","🇲🇽"],["COREA DEL SUR","🇰🇷"],["SUDÁFRICA","🇿🇦"],["CHEQUIA","🇨🇿"]],"B":[["CANADÁ","🇨🇦"],["BOSNIA Y HERZ.","🇧🇦"],["QATAR","🇶🇦"],["SUIZA","🇨🇭"]],"C":[["BRASIL","🇧🇷"],["MARRUECOS","🇲🇦"],["HAITÍ","🇭🇹"],["ESCOCIA","🏴"]],"D":[["USA","🇺🇸"],["PARAGUAY","🇵🇾"],["AUSTRALIA","🇦🇺"],["TÜRKIYE","🇹🇷"]],"E":[["ALEMANIA","🇩🇪"],["CURAZAO","🇨🇼"],["COSTA DE MARFIL","🇨🇮"],["ECUADOR","🇪🇨"]],"F":[["PAÍSES BAJOS","🇳🇱"],["JAPÓN","🇯🇵"],["SUECIA","🇸🇪"],["TÚNEZ","🇹🇳"]],"G":[["BÉLGICA","🇧🇪"],["EGIPTO","🇪🇬"],["IRÁN","🇮🇷"],["NUEVA ZELANDA","🇳🇿"]],"H":[["ESPAÑA","🇪🇸"],["CABO VERDE","🇨🇻"],["ARABIA SAUDITA","🇸🇦"],["URUGUAY","🇺🇾"]],"I":[["FRANCIA","🇫🇷"],["SENEGAL","🇸🇳"],["NORUEGA","🇳🇴"],["IRAK","🇮🇶"]],"J":[["ARGENTINA","🇦🇷"],["ARGELIA","🇩🇿"],["AUSTRIA","🇦🇹"],["JORDANIA","🇯🇴"]],"K":[["PORTUGAL","🇵🇹"],["COLOMBIA","🇨🇴"],["DR CONGO","🇨🇩"],["UZBEKISTÁN","🇺🇿"]],"L":[["INGLATERRA","🏴"],["PANAMÁ","🇵🇦"],["CROACIA","🇭🇷"],["GHANA","🇬🇭"]]};
+const AT=[...new Set(Object.values(GR).flat().map(([n])=>n))].sort();
+const GK=['A','B','C','D','E','F','G','H','I','J','K','L'];
+const RL={R32:'Ronda 32','8vos':'Octavos','4tos':'Cuartos',Semi:'Semifinal','3er':'3er Lugar',Final:'⭐ FINAL'};
+const CT=[{k:'g',l:'GANADOR',o:[['L','Local'],['E','Empate'],['V','Visita']],p:3},{k:'gol',l:'1° GOL',o:[['L','Local'],['V','Visita'],['SG','Sin goles']],p:1},{k:'rem',l:'REMATES',o:[['L','Local'],['V','Visita']],p:1},{k:'fal',l:'FALTAS',o:[['L','Local'],['V','Visita']],p:1},{k:'off',l:'OFFSIDES',o:[['L','Local'],['V','Visita']],p:1},{k:'tar',l:'TARJETAS',o:[['L','Local'],['V','Visita']],p:1}];
+
+/* ── STORAGE LOCAL (multi-usuario con Firebase-free: usa localStorage compartido en misma red NO es posible en HTML puro) 
+   NOTA: Este HTML usa localStorage por dispositivo. Para multi-usuario real, 
+   necesitas subirlo a un servidor con Firebase/Supabase. 
+   Por ahora cada jugador ve sus propias predicciones, el admin ve los resultados globales. ── */
+const lbl=v=>v==='SG'?'Sin goles':v==='L'?'Local':v==='E'?'Empate':'Visita';
+const E0=()=>({preds:{},results:{}});
+
+/* Para demo con localStorage: usa una clave compartida si todos usan el mismo dispositivo */
+function rd(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch{return null}}
+function wr(k,d){try{localStorage.setItem(k,JSON.stringify(d))}catch{}}
+
+const SK={f:'cn_fdg_v4',e:'cn_elim_v4',c:'cn_champs_v4'};
+
+function sc(p,r){if(!p||!r)return 0;let s=0;if(r.g&&p.g===r.g)s+=3;for(const k of['gol','rem','fal','off','tar'])if(r[k]&&p[k]===r[k])s++;if(r.par&&p.par&&r.par.toLowerCase()===p.par.toLowerCase())s++;if(r.fin&&p.fin&&r.fin.toLowerCase()===p.fin.toLowerCase())s++;return s}
+
+function stnd(g,res){
+  const t={};GR[g].forEach(([n,f])=>t[n]={n,f,pj:0,pg:0,pe:0,pp:0,gf:0,gc:0,dg:0,pts:0,tj:0});
+  FD.filter(m=>m[1]===g).forEach(m=>{
+    const r=res?.[m[0]];if(!r)return;
+    const L=t[m[3]],V=t[m[4]];if(!L||!V)return;
+    let gl=NaN,gv=NaN;
+    if(r.fin){const p=r.fin.trim().split('-').map(Number);if(p.length===2&&p.every(x=>!isNaN(x)&&x>=0))[gl,gv]=p}
+    if(!isNaN(gl)&&!isNaN(gv)){
+      L.pj++;V.pj++;L.gf+=gl;L.gc+=gv;L.dg+=gl-gv;V.gf+=gv;V.gc+=gl;V.dg+=gv-gl;
+      if(r.cl)L.tj+=Number(r.cl)||0;if(r.cv)V.tj+=Number(r.cv)||0;
+      if(gl>gv){L.pg++;L.pts+=3;V.pp++}else if(gl===gv){L.pe++;L.pts++;V.pe++;V.pts++}else{V.pg++;V.pts+=3;L.pp++}
+    }else if(r.g){L.pj++;V.pj++;if(r.g==='L'){L.pg++;L.pts+=3;V.pp++}else if(r.g==='E'){L.pe++;L.pts++;V.pe++;V.pts++}else{V.pg++;V.pts+=3;L.pp++}}
+  });
+  return Object.values(t).sort((a,b)=>b.pts-a.pts||b.dg-a.dg||b.gf-a.gf||a.tj-b.tj)
+}
+function rr(ref,fR,eR){
+  const gm=ref.match(/^(\d)° Grupo ([A-L])$/);if(gm){const s=stnd(gm[2],fR);const p=parseInt(gm[1])-1;return s[p]?`${s[p].f} ${s[p].n}`:ref}
+  const gn=ref.match(/^Gan\. P(\d+)$/);if(gn){const id=parseInt(gn[1]),r=eR?.[id];if(!r?.fin)return ref;const[gl,gv]=r.fin.split('-').map(Number);if(isNaN(gl)||isNaN(gv))return ref;const m=EL.find(x=>x[0]===id);if(!m)return ref;return gl>gv?rr(m[3],fR,eR):rr(m[4],fR,eR)}
+  const pn=ref.match(/^Perd\. P(\d+)$/);if(pn){const id=parseInt(pn[1]),r=eR?.[id];if(!r?.fin)return ref;const[gl,gv]=r.fin.split('-').map(Number);if(isNaN(gl)||isNaN(gv))return ref;const m=EL.find(x=>x[0]===id);if(!m)return ref;return gl>gv?rr(m[4],fR,eR):rr(m[3],fR,eR)}
+  return ref
+}
+
+const CH_S={DS:{bg:'#0B4D52',tx:'#6EE7E7',nm:'DSports+'},PM:{bg:'#18183A',tx:'#F4D03F',nm:'P+'},CH:{bg:'#B91C1C',tx:'#FECACA',nm:'CHV'},DP:{bg:'#1E3A8A',tx:'#93C5FD',nm:'Disney+'}};
+function Chips({code}){
+  const show=['DS','PM'];
+  if(code==='DC'||code==='DCD')show.push('CH');
+  if(code==='DD'||code==='DCD')show.push('DP');
+  return React.createElement('span',{style:{display:'inline-flex',gap:2,verticalAlign:'middle'}},
+    show.map(k=>{const{bg,tx,nm}=CH_S[k];return React.createElement('span',{key:k,style:{fontSize:'10px',fontWeight:800,padding:'1px 4px',borderRadius:3,background:bg,color:tx,letterSpacing:.2,lineHeight:1.5}},nm)})
+  )
+}
+
+/* ── ESTILOS ── */
+const S={
+  hdr:{background:'#0F1C3F',padding:'10px 14px',display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,flexWrap:'wrap'},
+  logo:{fontFamily:'Georgia,serif',fontSize:'1.05rem',color:'#F59E0B',fontWeight:700},
+  logoSub:{color:'#6B80A0',fontWeight:400,fontSize:'.78rem'},
+  nav:{background:'#162544',display:'flex',overflowX:'auto',borderBottom:'2px solid #091228'},
+  ntab:(on)=>({padding:'9px 13px',color:on?'#F59E0B':'#6B80A0',border:'none',background:'transparent',cursor:'pointer',fontSize:'13px',fontWeight:700,whiteSpace:'nowrap',borderBottom:on?'3px solid #F59E0B':'3px solid transparent',flexShrink:0,fontFamily:'inherit'}),
+  vw:{padding:12,maxWidth:960,margin:'0 auto'},
+  sc:{fontFamily:'Georgia,serif',fontSize:'15px',fontWeight:700,margin:'12px 0 8px'},
+  mc:{background:'#fff',border:'1px solid #e2e8f0',borderRadius:11,marginBottom:8,overflow:'hidden'},
+  mh:{padding:'9px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,minHeight:50},
+  mn:{fontSize:'10.5px',color:'#94a3b8',fontWeight:700,width:24,flexShrink:0,lineHeight:1.3,textAlign:'center'},
+  mt:{flex:1,minWidth:0},
+  mtr:{display:'flex',alignItems:'center',gap:5,fontWeight:700,fontSize:13},
+  tn:{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',minWidth:0,flex:1},
+  tvs:{color:'#94a3b8',fontSize:10,fontWeight:400,flexShrink:0},
+  mdt:{fontSize:10,color:'#64748b',marginTop:3,display:'flex',alignItems:'center',gap:4,flexWrap:'wrap'},
+  mst:{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:3,flexShrink:0,minWidth:55},
+  rb:{background:'#0F1C3F',color:'#F59E0B',fontFamily:'Georgia,serif',fontSize:13,fontWeight:700,padding:'2px 7px',borderRadius:5},
+  mb:{padding:'0 12px 12px',borderTop:'1px solid #e2e8f0'},
+  cr:{display:'flex',alignItems:'center',gap:5,padding:'6px 0',borderBottom:'1px solid #e2e8f0',flexWrap:'wrap'},
+  cl:{fontSize:10.5,color:'#64748b',fontWeight:700,minWidth:78,flexShrink:0},
+  tbl:{background:'#fff',border:'1px solid #e2e8f0',borderRadius:11,overflow:'hidden'},
+  tr:(hd)=>({display:'grid',gridTemplateColumns:'26px 1fr 42px 42px 44px',gap:4,alignItems:'center',padding:'9px 13px',borderBottom:hd?'none':'1px solid #e2e8f0',background:hd?'#0F1C3F':'#fff'}),
+  grd:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10},
+  gt:{background:'#fff',border:'1px solid #e2e8f0',borderRadius:9,overflow:'hidden'},
+  gth:{background:'#0F1C3F',color:'#F59E0B',fontFamily:'Georgia,serif',padding:'6px 13px',fontSize:13,fontWeight:700},
+  gtw:{overflowX:'auto'},
+  chr:{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'10px 13px',borderBottom:'1px solid #e2e8f0',gap:10,flexWrap:'wrap'},
+};
+
+function vbStyle(type){
+  const base={padding:'3px 8px',borderRadius:5,border:'1px solid #cbd5e1',background:'#f1f5f9',color:'#1e293b',fontSize:11,fontWeight:700,cursor:'pointer',whiteSpace:'nowrap',fontFamily:'inherit'};
+  if(type==='sel')return{...base,background:'#0F1C3F',borderColor:'#F59E0B',color:'#F59E0B'};
+  if(type==='ok')return{...base,background:'#15803D',borderColor:'#15803D',color:'#fff'};
+  if(type==='bad')return{...base,opacity:.35};
+  if(type==='lk')return{...base,cursor:'not-allowed',opacity:.45,pointerEvents:'none'};
+  return base;
+}
+function abStyle(on){return{padding:'3px 7px',borderRadius:4,border:on?'1px solid #F59E0B':'1px solid #cbd5e1',background:on?'#0F1C3F':'#fff',color:on?'#F59E0B':'#1e293b',fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}
+function fbStyle(on){return{padding:'4px 9px',borderRadius:20,border:on?'1px solid #0F1C3F':'1px solid #cbd5e1',background:on?'#0F1C3F':'#f1f5f9',color:on?'#F59E0B':'#64748b',fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}
+
+function Login({onLogin}){
+  const[c,setC]=useState('');const[e,setE]=useState(false);
+  const go=()=>c===AC?onLogin('ADMIN',true):setE(true);
+  return React.createElement('div',{style:{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',padding:16,background:'#0a1628'}},
+    React.createElement('div',{style:{background:'#0F1C3F',color:'#fff',borderRadius:18,padding:'26px 22px',maxWidth:380,width:'100%',textAlign:'center'}},
+      React.createElement('div',{style:{fontSize:32}},'⚽'),
+      React.createElement('div',{style:{fontFamily:'Georgia,serif',fontSize:'1.45rem',color:'#F59E0B',fontWeight:700,marginTop:5}},'SAL DE LA NORIA'),
+      React.createElement('div',{style:{color:'#6B80A0',fontSize:12,margin:'5px 0 16px'}},'Cartola Mundial 2026'),
+      React.createElement('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:7,marginBottom:16}},
+        PL.map(p=>React.createElement('button',{key:p,onClick:()=>onLogin(p,false),style:{background:'#1E3A6B',border:'2px solid transparent',borderRadius:9,padding:'9px 5px',cursor:'pointer',color:'#E2E8F0',fontFamily:'Georgia,serif',fontSize:14,fontWeight:700}},p))
+      ),
+      React.createElement('div',{style:{borderTop:'1px solid #1E3050',paddingTop:15}},
+        React.createElement('div',{style:{fontSize:11,color:'#445577',marginBottom:5}},'Acceso ADMIN'),
+        React.createElement('input',{type:'password',placeholder:'Contraseña',value:c,onChange:ev=>{setC(ev.target.value);setE(false)},onKeyDown:ev=>ev.key==='Enter'&&go(),style:{width:'100%',padding:'7px 12px',background:'#1E3A6B',border:`1px solid ${e?'#F87171':'#334155'}`,borderRadius:7,color:'#fff',fontSize:13,marginBottom:6,fontFamily:'inherit'}}),
+        e&&React.createElement('div',{style:{color:'#F87171',fontSize:11,marginBottom:5}},'Contraseña incorrecta'),
+        React.createElement('button',{onClick:go,style:{width:'100%',padding:'8px',background:'#F59E0B',color:'#000',fontWeight:700,border:'none',borderRadius:7,cursor:'pointer',fontSize:14,fontFamily:'inherit'}},'Entrar como ADMIN')
+      )
+    )
+  )
+}
+
+function Card({m,isAdmin,user,allPreds,result,onVote,onResult,isElim,fR,eR,bc}){
+  const[open,setOpen]=useState(false);
+  const pred=allPreds?.[m[0]]?.[user]||{};
+  const res=result||{};
+  const locked=!isAdmin&&(!!res.g||!!res.fin);
+  const pts=Object.keys(res).length?sc(pred,res):null;
+  const tL=isElim?rr(m[3],fR,eR):`${m[5]} ${m[3]}`;
+  const tV=isElim?rr(m[4],fR,eR):`${m[6]} ${m[4]}`;
+  const hp=Object.values(pred).some(v=>v);
+  const vt=PL.filter(p=>p!==user&&allPreds?.[m[0]]?.[p]&&Object.values(allPreds[m[0]][p]).some(v=>v));
+  const ha=(k,v)=>{onResult(m[0],k,v);if(k==='fin'&&v){const p=v.trim().split('-').map(Number);if(p.length===2&&p.every(x=>!isNaN(x))){const g=p[0]>p[1]?'L':p[0]<p[1]?'V':'E';if(res.g!==g)onResult(m[0],'g',g)}}};
+  return React.createElement('div',{style:S.mc},
+    React.createElement('div',{style:S.mh,onClick:()=>setOpen(o=>!o)},
+      React.createElement('div',{style:S.mn},`#${m[0]}`,!isElim&&React.createElement('div',{style:{color:'#F59E0B',fontSize:9.5}},`Gr.${m[1]}`)),
+      React.createElement('div',{style:S.mt},
+        React.createElement('div',{style:S.mtr},
+          React.createElement('span',{style:S.tn},tL),
+          React.createElement('span',{style:S.tvs},'vs'),
+          React.createElement('span',{style:S.tn},tV)
+        ),
+        React.createElement('div',{style:S.mdt},
+          React.createElement('span',null,`${m[2]}${isElim&&m[1]?` · ${RL[m[1]]||m[1]}`:''}`),
+          locked&&React.createElement('span',null,'🔒'),
+          bc&&React.createElement(Chips,{code:bc})
+        )
+      ),
+      React.createElement('div',{style:S.mst},
+        res.fin?React.createElement('span',{style:S.rb},res.fin):res.g&&React.createElement('span',{style:{background:'#1E3A6B',color:'#6B80A0',fontSize:10,fontWeight:700,padding:'2px 5px',borderRadius:4}},res.g==='L'?'Local':res.g==='V'?'Visita':'Empate'),
+        pts!==null&&React.createElement('span',{style:{fontSize:10,fontWeight:700,color:pts>0?'#16A34A':'#94a3b8'}},`${pts}pts`),
+        React.createElement('div',{style:{display:'flex',gap:3,flexWrap:'wrap',justifyContent:'flex-end'}},
+          hp&&React.createElement('div',{style:{width:6,height:6,borderRadius:'50%',background:PC[user]||'#94a3b8'}}),
+          vt.map((p,i)=>React.createElement('div',{key:i,style:{width:6,height:6,borderRadius:'50%',background:PC[p]}}))
+        )
+      )
+    ),
+    open&&React.createElement('div',{style:S.mb},
+      locked&&React.createElement('div',{style:{fontSize:10,color:'#94a3b8',fontStyle:'italic',padding:'4px 8px',background:'#f1f5f9',borderRadius:4,marginTop:4}},'🔒 Resultado registrado — predicciones bloqueadas'),
+      CT.map(cat=>{const cr=res[cat.k]||null,cp=pred[cat.k]||null,iC=cr&&cp===cr;
+        return React.createElement('div',{key:cat.k,style:S.cr},
+          React.createElement('span',{style:S.cl},cat.l),
+          React.createElement('span',{style:{fontSize:10,minWidth:30,color:iC?'#16A34A':'#94a3b8',fontWeight:iC?700:400}},iC?`✓+${cat.p}`:`+${cat.p}`),
+          React.createElement('div',{style:{display:'flex',gap:3,flexWrap:'wrap'}},
+            cat.o.map(([v])=>{const s=cp===v,ok=cr&&v===cr,bad=cr&&s&&!ok;let t='';if(ok&&s)t='ok';else if(bad)t='bad';else if(s)t='sel';if(locked)t='lk';return React.createElement('button',{key:v,style:vbStyle(t),onClick:()=>!locked&&!isAdmin&&onVote(m[0],cat.k,v)},lbl(v))})
+          ),
+          React.createElement('div',{style:{display:'flex',gap:2,flexWrap:'wrap',marginLeft:3}},
+            PL.filter(p=>p!==user&&allPreds?.[m[0]]?.[p]?.[cat.k]).map(p=>React.createElement('span',{key:p,style:{fontSize:9,fontWeight:700,padding:'1px 3px',borderRadius:3,background:PC[p],color:'#fff'},title:p},allPreds[m[0]][p][cat.k]))
+          )
+        )
+      }),
+      [['par','PARCIAL (1T)'],['fin','FINAL']].map(([k,lb])=>{const cr=res[k]||'',cp=pred[k]||'',iC=cr&&cp&&cr.toLowerCase()===cp.toLowerCase();
+        return React.createElement('div',{key:k,style:S.cr},
+          React.createElement('span',{style:S.cl},lb),
+          React.createElement('span',{style:{fontSize:10,minWidth:30,color:iC?'#16A34A':'#94a3b8',fontWeight:iC?700:400}},iC?'✓+1':'+1'),
+          React.createElement('input',{style:{padding:'3px 7px',borderRadius:4,border:iC?'1px solid #16A34A':cr&&cp?'1px solid #DC2626':'1px solid #cbd5e1',background:'#f1f5f9',color:iC?'#16A34A':'#1e293b',fontSize:12,width:65,fontFamily:'inherit'},placeholder:'2-1',value:cp,readOnly:locked||isAdmin,onChange:ev=>!locked&&!isAdmin&&onVote(m[0],k,ev.target.value)}),
+          cr&&React.createElement('span',{style:{fontSize:10,color:'#94a3b8',marginLeft:4}},`Real: ${cr}`)
+        )
+      }),
+      isAdmin&&React.createElement('div',{style:{background:'#fffbeb',border:'1.5px solid #F59E0B',borderRadius:8,padding:10,marginTop:10}},
+        React.createElement('div',{style:{fontSize:12,fontWeight:700,color:'#92400E',marginBottom:6,fontFamily:'Georgia,serif'}},'🔧 ADMIN — Resultado real'),
+        React.createElement('div',{style:{fontSize:10,color:'#78716c',background:'rgba(245,158,11,.1)',borderRadius:4,padding:'4px 8px',marginBottom:8,lineHeight:1.5}},'Ingresa el marcador final — el Ganador se detecta solo y actualiza posiciones.'),
+        CT.filter(c=>c.k!=='g').map(cat=>React.createElement('div',{key:cat.k,style:{display:'flex',alignItems:'center',gap:6,marginBottom:5,flexWrap:'wrap'}},
+          React.createElement('span',{style:{fontSize:11,color:'#64748b',fontWeight:700,minWidth:72,flexShrink:0}},cat.l),
+          React.createElement('div',{style:{display:'flex',gap:3,flexWrap:'wrap'}},cat.o.map(([v,lb])=>React.createElement('button',{key:v,style:abStyle(res[cat.k]===v),onClick:()=>onResult(m[0],cat.k,res[cat.k]===v?null:v)},lb)))
+        )),
+        React.createElement('div',{style:{display:'flex',alignItems:'flex-end',gap:10,flexWrap:'wrap',paddingTop:8,borderTop:'1px solid #e2e8f0',marginTop:4}},
+          React.createElement('div',{style:{display:'flex',flexDirection:'column',gap:3}},
+            React.createElement('div',{style:{fontSize:10,fontWeight:700,color:'#92400E'}},'MARCADOR FINAL ★'),
+            React.createElement('input',{style:{padding:'4px 10px',borderRadius:6,border:'1.5px solid #F59E0B',background:'#0F1C3F',color:'#F59E0B',fontSize:14,fontWeight:700,width:80,textAlign:'center',fontFamily:'inherit'},placeholder:'3-0',value:res.fin||'',onChange:ev=>ha('fin',ev.target.value)})
+          ),
+          React.createElement('div',{style:{display:'flex',flexDirection:'column',gap:3}},
+            React.createElement('div',{style:{fontSize:10,fontWeight:700,color:'#64748b'}},'PARCIAL 1T'),
+            React.createElement('input',{style:{padding:'3px 7px',borderRadius:5,border:'1px solid #cbd5e1',background:'#fff',color:'#1e293b',fontSize:12,width:70,textAlign:'center',fontFamily:'inherit'},placeholder:'1-0',value:res.par||'',onChange:ev=>onResult(m[0],'par',ev.target.value)})
+          ),
+          React.createElement('div',{style:{display:'flex',flexDirection:'column',gap:3}},
+            React.createElement('div',{style:{fontSize:10,fontWeight:700,color:'#64748b'}},'GANADOR'),
+            React.createElement('div',{style:{display:'flex',gap:3}},[['L','Local'],['E','Emp.'],['V','Visita']].map(([v,lb])=>React.createElement('button',{key:v,style:abStyle(res.g===v),onClick:()=>onResult(m[0],'g',res.g===v?null:v)},lb)))
+          )
+        ),
+        !isElim&&React.createElement('div',{style:{display:'flex',alignItems:'center',gap:6,marginTop:8,paddingTop:8,borderTop:'1px solid #e2e8f0'}},
+          React.createElement('span',{style:{fontSize:11,color:'#64748b',fontWeight:700,minWidth:72}},'Tarj. L / V'),
+          React.createElement('input',{style:{padding:'3px 7px',borderRadius:4,border:'1px solid #cbd5e1',background:'#fff',fontSize:12,width:50,fontFamily:'inherit'},placeholder:'L',value:res.cl||'',onChange:ev=>onResult(m[0],'cl',ev.target.value)}),
+          React.createElement('input',{style:{padding:'3px 7px',borderRadius:4,border:'1px solid #cbd5e1',background:'#fff',fontSize:12,width:50,fontFamily:'inherit'},placeholder:'V',value:res.cv||'',onChange:ev=>onResult(m[0],'cv',ev.target.value)})
+        )
+      )
+    )
+  )
+}
+
+function Tabla({fdg,elim,champ}){
+  const md=['🥇','🥈','🥉'];
+  const rows=PL.map(p=>{
+    let fP=0,eP=0;
+    FD.forEach(m=>{fP+=sc(fdg.preds?.[m[0]]?.[p],fdg.results?.[m[0]])});
+    EL.forEach(m=>{eP+=sc(elim.preds?.[m[0]]?.[p],elim.results?.[m[0]])});
+    const cv=champ.votes?.[p],cr=champ.real,ok=cv&&cr&&cv.toUpperCase()===cr.toUpperCase();
+    return{p,fP,eP,total:fP+eP,ok,cv}
+  }).sort((a,b)=>b.total-a.total);
+  return React.createElement('div',{style:S.vw},
+    React.createElement('div',{style:S.sc},'🏆 TABLA DE POSICIONES'),
+    React.createElement('div',{style:S.tbl},
+      React.createElement('div',{style:{...S.tr(true),color:'#F59E0B',fontSize:11,fontWeight:700}},
+        React.createElement('div',null,'#'),React.createElement('div',null,'JUGADOR'),
+        React.createElement('div',{style:{textAlign:'right'}},'GRP'),
+        React.createElement('div',{style:{textAlign:'right'}},'ELIM'),
+        React.createElement('div',{style:{textAlign:'right',color:'#fff'}},'PTS')
+      ),
+      rows.map((r,i)=>React.createElement('div',{key:r.p,style:S.tr(false)},
+        React.createElement('div',{style:{fontFamily:'Georgia,serif',fontSize:14,fontWeight:700,textAlign:'center',color:i===0?'#F59E0B':i===1?'#9CA3AF':i===2?'#CD7F32':'#94a3b8'}},i<3?md[i]:i+1),
+        React.createElement('div',{style:{minWidth:0}},
+          React.createElement('div',{style:{fontWeight:700,fontSize:13,color:PC[r.p]}},r.p),
+          r.cv&&React.createElement('div',{style:{fontSize:10,color:'#94a3b8',marginTop:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},`🏆 ${r.cv}`,champ.real&&React.createElement('span',{style:{color:r.ok?'#16A34A':'#6B80A0',marginLeft:4}},r.ok?'✓':'✗'))
+        ),
+        React.createElement('div',{style:{textAlign:'right',fontSize:12,color:'#64748b'}},r.fP),
+        React.createElement('div',{style:{textAlign:'right',fontSize:12,color:'#64748b'}},r.eP),
+        React.createElement('div',{style:{textAlign:'right',fontFamily:'Georgia,serif',fontSize:17,fontWeight:700,color:'#F59E0B'}},r.total)
+      ))
+    ),
+    champ.real&&React.createElement('div',{style:{background:'#0F1C3F',color:'#F59E0B',borderRadius:9,padding:'8px 13px',marginTop:8,fontFamily:'Georgia,serif',fontSize:13,fontWeight:700}},`🏆 Campeón: ${champ.real}`),
+    React.createElement('div',{style:{marginTop:8,fontSize:10.5,color:'#64748b',padding:'6px 10px',background:'#f1f5f9',borderRadius:7,display:'flex',gap:7,alignItems:'center',flexWrap:'wrap'}},
+      React.createElement('span',null,'Canales Chile:'),
+      Object.entries(CH_S).map(([k,{bg,tx,nm}])=>React.createElement('span',{key:k,style:{fontSize:9,fontWeight:800,padding:'2px 5px',borderRadius:3,background:bg,color:tx}},nm)),
+      React.createElement('span',null,'· Campeón no suma puntos')
+    )
+  )
+}
+
+function Grupos({user,isAdmin,fdg,onVote,onResult}){
+  const[g,setG]=useState('ALL');
+  const ms=g==='ALL'?FD:FD.filter(m=>m[1]===g);
+  return React.createElement('div',{style:S.vw},
+    React.createElement('div',{style:S.sc},'⚽ FASE DE GRUPOS'),
+    React.createElement('div',{style:{display:'flex',flexWrap:'wrap',gap:4,marginBottom:10}},
+      React.createElement('button',{style:fbStyle(g==='ALL'),onClick:()=>setG('ALL')},'Todos'),
+      GK.map(x=>React.createElement('button',{key:x,style:fbStyle(g===x),onClick:()=>setG(x)},`Gr.${x}`))
+    ),
+    ms.map(m=>React.createElement(Card,{key:m[0],m,isAdmin,user,allPreds:fdg.preds,result:fdg.results?.[m[0]],onVote,onResult,bc:BC[String(m[0])]}))
+  )
+}
+
+function Posiciones({fdg}){
+  return React.createElement('div',{style:S.vw},
+    React.createElement('div',{style:S.sc},'📊 POSICIONES POR GRUPO'),
+    React.createElement('div',{style:S.grd},
+      GK.map(g=>{const s=stnd(g,fdg.results);return React.createElement('div',{key:g,style:S.gt},
+        React.createElement('div',{style:S.gth},`Grupo ${g}`),
+        React.createElement('div',{style:S.gtw},
+          React.createElement('table',{style:{width:'100%',borderCollapse:'collapse',fontSize:11,minWidth:310}},
+            React.createElement('thead',null,React.createElement('tr',{style:{background:'#f8fafc'}},
+              React.createElement('th',{style:{textAlign:'left',padding:'5px 8px',color:'#64748b',fontSize:10,fontWeight:700,borderBottom:'1px solid #e2e8f0'}},'Equipo'),
+              'PJ PG PE PP GF GC DG PTS'.split(' ').map(h=>React.createElement('th',{key:h,style:{padding:'5px 4px',color:'#64748b',fontSize:10,fontWeight:700,textAlign:'center',borderBottom:'1px solid #e2e8f0'}},h))
+            )),
+            React.createElement('tbody',null,s.map((t,i)=>React.createElement('tr',{key:t.n,style:{borderBottom:'1px solid #e2e8f0'}},
+              React.createElement('td',{style:{padding:'6px 8px',fontWeight:600,fontSize:11}},
+                React.createElement('span',{style:{display:'inline-flex',alignItems:'center',justifyContent:'center',width:15,height:15,borderRadius:'50%',background:i<2?'#0F1C3F':'#f1f5f9',color:i<2?'#F59E0B':'#94a3b8',fontSize:9,fontWeight:700,marginRight:3}},i+1),
+                `${t.f} ${t.n}`
+              ),
+              React.createElement('td',{style:{textAlign:'center',padding:'6px 4px'}},t.pj),
+              React.createElement('td',{style:{textAlign:'center',padding:'6px 4px'}},t.pg),
+              React.createElement('td',{style:{textAlign:'center',padding:'6px 4px'}},t.pe),
+              React.createElement('td',{style:{textAlign:'center',padding:'6px 4px'}},t.pp),
+              React.createElement('td',{style:{textAlign:'center',padding:'6px 4px'}},t.gf),
+              React.createElement('td',{style:{textAlign:'center',padding:'6px 4px'}},t.gc),
+              React.createElement('td',{style:{textAlign:'center',padding:'6px 4px',fontWeight:700,color:t.dg>0?'#16A34A':t.dg<0?'#DC2626':'inherit'}},`${t.dg>0?'+':''}${t.dg}`),
+              React.createElement('td',{style:{textAlign:'center',padding:'6px 4px',fontWeight:700}},t.pts)
+            )))
+          )
+        )
+      )})
+    ),
+    React.createElement('div',{style:{marginTop:8,fontSize:10.5,color:'#64748b',padding:'6px 10px',background:'#f1f5f9',borderRadius:7}},'★ GF/GC/DG desde marcador · PJ/PTS desde Ganador')
+  )
+}
+
+function Eliminatorias({user,isAdmin,elim,fdg,onVote,onResult}){
+  const[rnd,setRnd]=useState('R32');
+  return React.createElement('div',{style:S.vw},
+    React.createElement('div',{style:S.sc},'🏟️ ELIMINATORIAS'),
+    React.createElement('div',{style:{display:'flex',flexWrap:'wrap',gap:4,marginBottom:10}},
+      ['R32','8vos','4tos','Semi','3er','Final'].map(r=>React.createElement('button',{key:r,style:fbStyle(rnd===r),onClick:()=>setRnd(r)},RL[r]||r))
+    ),
+    EL.filter(m=>m[1]===rnd).map(m=>React.createElement(Card,{key:m[0],m,isAdmin,user,allPreds:elim.preds,result:elim.results?.[m[0]],onVote:(id,k,v)=>onVote(id,k,v,'elim'),onResult:(id,k,v)=>onResult(id,k,v,'elim'),isElim:true,fR:fdg.results,eR:elim.results,bc:BE[m[1]]||'DC'}))
+  )
+}
+
+function Campeon({user,isAdmin,champ,onVote,onReal}){
+  const real=champ.real||'';
+  return React.createElement('div',{style:S.vw},
+    React.createElement('div',{style:S.sc},'🏆 CAMPEÓN MUNDIAL'),
+    isAdmin&&React.createElement('div',{style:{background:'#0F1C3F',borderRadius:9,padding:'10px 13px',marginBottom:10,display:'flex',alignItems:'center',gap:10,flexWrap:'wrap'}},
+      React.createElement('label',{style:{color:'#F59E0B',fontWeight:700,fontFamily:'Georgia,serif',fontSize:13}},'Campeón real:'),
+      React.createElement('select',{value:real,onChange:ev=>onReal(ev.target.value),style:{padding:'5px 10px',borderRadius:6,border:'1px solid #F59E0B',background:'#1E3A6B',color:'#fff',fontSize:13,fontFamily:'inherit'}},
+        React.createElement('option',{value:''},'— Por definir —'),
+        AT.map(t=>React.createElement('option',{key:t,value:t},t))
+      )
+    ),
+    !isAdmin&&real&&React.createElement('div',{style:{background:'#0F1C3F',color:'#F59E0B',borderRadius:9,padding:'8px 13px',marginBottom:10,fontFamily:'Georgia,serif',fontSize:13,fontWeight:700}},`🏆 Campeón: ${real}`),
+    React.createElement('div',{style:{background:'#fff',border:'1px solid #e2e8f0',borderRadius:11,overflow:'hidden'}},
+      PL.map(p=>{const v=champ.votes?.[p]||'',isMe=p===user&&!isAdmin,ok=real&&v&&v.toUpperCase()===real.toUpperCase();
+        return React.createElement('div',{key:p,style:S.chr},
+          React.createElement('div',{style:{fontWeight:700,fontSize:13,color:PC[p],minWidth:74}},p),
+          isMe
+            ?React.createElement('select',{value:v,onChange:ev=>onVote(ev.target.value),style:{padding:'5px 10px',borderRadius:6,border:'1px solid #cbd5e1',background:'#f1f5f9',color:'#1e293b',fontSize:13,fontFamily:'inherit',flex:1}},
+               React.createElement('option',{value:''},'— Elige tu campeón —'),
+               AT.map(t=>React.createElement('option',{key:t,value:t},t))
+             )
+            :React.createElement('div',{style:{fontWeight:600,fontSize:13,color:ok?'#16A34A':'#1e293b'}},v||'—',real&&v&&React.createElement('span',{style:{marginLeft:5,fontWeight:700}},ok?'✓ acertó':'✗'))
+        )
+      })
+    ),
+    React.createElement('div',{style:{marginTop:8,fontSize:10.5,color:'#64748b',padding:'6px 10px',background:'#f1f5f9',borderRadius:7}},'El campeón no suma puntos — solo muestra quién acertó.')
+  )
+}
+
+function App(){
+  const[user,setUser]=useState(()=>localStorage.getItem('cn_user'));
+  const[isAdmin,setIsAdmin]=useState(()=>localStorage.getItem('cn_admin')==='1');
+  const[tab,setTab]=useState('tabla');
+  const[fdg,setFdg]=useState(E0());
+  const[elim,setElim]=useState(E0());
+  const[champ,setChamp]=useState({votes:{},real:null});
+  const[cc,setCc]=useState(false);
+  const fR=useRef(fdg);const eR=useRef(elim);const cR=useRef(champ);
+  useEffect(()=>{fR.current=fdg},[fdg]);
+  useEffect(()=>{eR.current=elim},[elim]);
+  useEffect(()=>{cR.current=champ},[champ]);
+
+  useEffect(()=>{
+    const f=rd(SK.f),e=rd(SK.e),c=rd(SK.c);
+    if(f)setFdg(f);if(e)setElim(e);if(c)setChamp(c);
+  },[]);
+
+  const login=(n,a)=>{setUser(n);setIsAdmin(a);localStorage.setItem('cn_user',n);localStorage.setItem('cn_admin',a?'1':'0')};
+
+  const vote=useCallback((id,k,v,type='fdg')=>{
+    const[sD,ref,KEY]=type==='fdg'?[setFdg,fR,SK.f]:[setElim,eR,SK.e];
+    sD(prev=>{const next={preds:{...prev.preds,[id]:{...prev.preds[id],[user]:{...(prev.preds[id]?.[user]||{}),[k]:v}}},results:prev.results};wr(KEY,{preds:{...ref.current.preds,[id]:{...ref.current.preds[id],[user]:{...(ref.current.preds[id]?.[user]||{}),[k]:v}}},results:ref.current.results});return next});
+  },[user]);
+
+  const result=useCallback((id,k,v,type='fdg')=>{
+    const[sD,ref,KEY]=type==='fdg'?[setFdg,fR,SK.f]:[setElim,eR,SK.e];
+    sD(prev=>{const next={preds:prev.preds,results:{...prev.results,[id]:{...prev.results[id],[k]:v}}};wr(KEY,{preds:ref.current.preds,results:{...ref.current.results,[id]:{...ref.current.results[id],[k]:v}}});return next});
+  },[]);
+
+  const cVote=useCallback(t=>{setChamp(p=>{const n={...p,votes:{...p.votes,[user]:t}};wr(SK.c,{...cR.current,votes:{...cR.current.votes,[user]:t}});return n})},[user]);
+  const cReal=useCallback(t=>{setChamp(p=>{const n={...p,real:t};wr(SK.c,{...cR.current,real:t});return n})},[]);
+  const clrAll=()=>{
+    const nF={preds:{},results:fR.current.results},nE={preds:{},results:eR.current.results},nC={votes:{},real:cR.current.real};
+    setFdg(nF);setElim(nE);setChamp(nC);wr(SK.f,nF);wr(SK.e,nE);wr(SK.c,nC);setCc(false);
+  };
+
+  if(!user)return React.createElement(Login,{onLogin:login});
+
+  const tabs=[{id:'tabla',l:'🏆 Tabla'},{id:'grupos',l:'⚽ Grupos'},{id:'pos',l:'📊 Posiciones'},{id:'elim',l:'🏟️ Elim.'},{id:'camp',l:'🏆 Campeón'}];
+
+  return React.createElement('div',null,
+    React.createElement('div',{style:S.hdr},
+      React.createElement('div',{style:S.logo},'SAL DE LA NORIA ',React.createElement('span',{style:S.logoSub},'· Mundial 2026')),
+      React.createElement('div',{style:{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap',justifyContent:'flex-end'}},
+        isAdmin&&(cc
+          ?React.createElement('span',{style:{display:'flex',gap:5,alignItems:'center'}},
+             React.createElement('span',{style:{fontSize:11,color:'#FCA5A5'}},'¿Borrar predicciones?'),
+             React.createElement('button',{onClick:clrAll,style:{background:'#B91C1C',border:'none',borderRadius:5,padding:'3px 8px',color:'#fff',fontSize:11,cursor:'pointer',fontFamily:'inherit',fontWeight:700}},'Sí'),
+             React.createElement('button',{onClick:()=>setCc(false),style:{background:'transparent',border:'1px solid #334155',borderRadius:5,padding:'3px 8px',color:'#94a3b8',fontSize:11,cursor:'pointer',fontFamily:'inherit'}},'No')
+           )
+          :React.createElement('button',{onClick:()=>setCc(true),style:{background:'#7F1D1D',border:'1px solid #B91C1C',borderRadius:6,padding:'3px 10px',color:'#FCA5A5',fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}},'🗑 Limpiar')
+        ),
+        React.createElement('div',{onClick:()=>{localStorage.removeItem('cn_user');localStorage.removeItem('cn_admin');setUser(null);setIsAdmin(false)},style:{background:'#1E3A6B',border:'1px solid #F59E0B',borderRadius:20,padding:'3px 11px',fontSize:12,fontWeight:700,color:'#F59E0B',cursor:'pointer',whiteSpace:'nowrap'}},`${isAdmin?'🔧':'👤'} ${user}`)
+      )
+    ),
+    React.createElement('div',{style:S.nav},tabs.map(t=>React.createElement('button',{key:t.id,style:S.ntab(tab===t.id),onClick:()=>setTab(t.id)},t.l))),
+    tab==='tabla'&&React.createElement(Tabla,{fdg,elim,champ}),
+    tab==='grupos'&&React.createElement(Grupos,{user,isAdmin,fdg,onVote:vote,onResult:result}),
+    tab==='pos'&&React.createElement(Posiciones,{fdg}),
+    tab==='elim'&&React.createElement(Eliminatorias,{user,isAdmin,elim,fdg,onVote:vote,onResult:result}),
+    tab==='camp'&&React.createElement(Campeon,{user,isAdmin,champ,onVote:cVote,onReal:cReal})
+  )
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
